@@ -13,7 +13,8 @@ uint32_t  Timer = 0;
 bool      LedOn = false;
 
 #define LED_PIN 2 // tested on ESP32D and ESP8266 (Board: ESP32 Dev Module)
-// #define LED_PIN 8 // tested on ESP32C3 (Board: Nologo ESPC3 Super Mini)
+//#define LED_PIN 8 // tested on ESP32C3 (Board: Nologo ESPC3 Super Mini)
+//#define LED_PIN 13 // tested on Arduino Nano ESP32
 
 #define LED_ON HIGH   // select required setting (board dependent)
 // #define LED_ON LOW // 

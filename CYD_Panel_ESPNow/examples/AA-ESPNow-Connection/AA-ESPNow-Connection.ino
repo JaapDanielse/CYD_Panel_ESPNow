@@ -10,7 +10,7 @@
 
 //-- ESP_Now ----------------------------------------------------------------
 // Optional set alternate wifi channel. If used set same value in user application using CYD_Panel_ESPNow.h
-const int WiFiChannel = 1; //available channel numbers are 1 trough 14 (default 1)
+const int CYD_WiFiChannel = 12; //available channel numbers are 1 trough 14 (default 1)
 
 enum PairStatusList {SINGLE, PAIRED};
 volatile PairStatusList PairStatus = SINGLE;
@@ -62,6 +62,8 @@ typedef struct __attribute__((packed)) struct_ack   // new structure for pairing
 
 struct_ack AckMessage;
 
+volatile bool MsgReceived = false;
+
 uint8_t PeerMac[6];
 esp_now_peer_info_t peerInfo;
 
@@ -76,7 +78,7 @@ void setup()
 {
   Serial.begin(115200); // Init Serial Monitor
   Panel.begin(); // Init Panel
-  Panel.sendf(CYD_Display_2, "waiting for connection ch. %d         ", WiFiChannel);
+  Panel.sendf(CYD_Display_2, "waiting for connection ch. %d         ", CYD_WiFiChannel);
   InitESP_Now(); // Init ESP_Now protocol
 }
 
@@ -84,6 +86,7 @@ void setup()
 void loop() 
 {
   Panel.receive();
+  ExecuteDataMessage();
 }
 
 //--------------------------------------------------------------------------------------------
@@ -91,7 +94,7 @@ void InitESP_Now()
 {
   WiFi.mode(WIFI_STA); //Set device as a Wi-Fi Station
 
-  esp_wifi_set_channel(WiFiChannel, WIFI_SECOND_CHAN_NONE); // set (fixed) wifi channel
+  esp_wifi_set_channel(CYD_WiFiChannel, WIFI_SECOND_CHAN_NONE); // set (fixed) wifi channel
 
   //Init ESP-NOW
   if (esp_now_init() != ESP_OK) 
@@ -172,7 +175,7 @@ void PairRequest(const esp_now_recv_info_t * esp_now_info, const uint8_t * data,
     memcpy(PeerMac, esp_now_info->src_addr, 6); // store source mac 
   
     memcpy(peerInfo.peer_addr, PeerMac, 6); // copy PeerMac
-    peerInfo.channel = WiFiChannel; // set Peer channel
+    peerInfo.channel = CYD_WiFiChannel; // set Peer channel
     peerInfo.encrypt = false; // 
 
     // add peer
@@ -228,46 +231,52 @@ void HandleData(const esp_now_recv_info_t * esp_now_info, const uint8_t *data, i
 {
   if(PairStatus != PAIRED) return; // ignore data while not paired
   
+  while(MsgReceived) delay(1) ;
   memcpy(&ReceiveDataMessage, data, data_len); // copy message data to pair struct
+  MsgReceived = true;
 
-  // Copy Receive data to panel
-  Panel.cyds_channel = (CYD_channel) ReceiveDataMessage.PanelChannel;
-	Panel.cyds_param = (CYD_param) ReceiveDataMessage.Param;
-  Panel.cyds_type = (CYD_type) ReceiveDataMessage.ValueType;
-  Panel.cyds_boolean = ReceiveDataMessage.BoolValue;
-  Panel.cyds_byte = ReceiveDataMessage.ByteValue;
-  Panel.cyds_int = ReceiveDataMessage.IntValue;
-  Panel.cyds_long = ReceiveDataMessage.LongValue;
-	Panel.cyds_string = ReceiveDataMessage.StringValue;
+  // // Copy Receive data to panel
+  // Panel.cyds_channel = (CYD_channel) ReceiveDataMessage.PanelChannel;
+	// Panel.cyds_param = (CYD_param) ReceiveDataMessage.Param;
+  // Panel.cyds_type = (CYD_type) ReceiveDataMessage.ValueType;
+  // Panel.cyds_boolean = ReceiveDataMessage.BoolValue;
+  // Panel.cyds_byte = ReceiveDataMessage.ByteValue;
+  // Panel.cyds_int = ReceiveDataMessage.IntValue;
+  // Panel.cyds_long = ReceiveDataMessage.LongValue;
+	// Panel.cyds_string = ReceiveDataMessage.StringValue;
 
-  if(Panel.cyds_channel == CYD_InfoPanel) // handle the InfoPanel text
-  {
-    ReceiveDataMessage.StringValue[49] = 0; // no more than 50 chars per line
-    strcpy(InfoText[InfoTextIdx], ReceiveDataMessage.StringValue); //copy string
-    Panel.cyds_string = InfoText[InfoTextIdx]; // add string to panel
-    if(++InfoTextIdx >= InfoTextSize) InfoTextIdx = 0; // update idx (goes round)
-  }
+  // if(Panel.cyds_channel == CYD_InfoPanel) // handle the InfoPanel text
+  // {
+  //   ReceiveDataMessage.StringValue[49] = 0; // no more than 50 chars per line
+  //   strcpy(InfoText[InfoTextIdx], ReceiveDataMessage.StringValue); //copy string
+  //   Panel.cyds_string = InfoText[InfoTextIdx]; // add string to panel
+  //   if(++InfoTextIdx >= InfoTextSize) InfoTextIdx = 0; // update idx (goes round)
+  // }
 
-  Panel.cyds_sent = true; // flag to pannel we have data
-	while(Panel.cyds_sent) {delay(1);} // wait till panel is ready
+  // // Serial.printf("INF - ESPNOW R ID %d - CH %d", ReceiveDataMessage.MsgId, Panel.cyds_channel);
+
+  // Panel.cyds_sent = true; // flag to pannel we have data
+	// while(Panel.cyds_sent) {delay(1);} // wait till panel is ready
   
-  AckMessage.MsgType = ACK;
-  AckMessage.MsgId = ReceiveDataMessage.MsgId;
+  // // Serial.printf(" - EX");
 
-  if(esp_now_send(PeerMac, (uint8_t *) &AckMessage, sizeof(AckMessage)) != ESP_OK)
-  {
- 	  Serial.println("ERR - ESPNOW Error sending ack"); // log error 
-    return;
-  }
-  
-  // Serial.printf("INF - ESPNOW AckSent %d\n", ReceiveDataMessage.MsgId);
+  // AckMessage.MsgType = ACK;
+  // AckMessage.MsgId = ReceiveDataMessage.MsgId;
+
+  // if(esp_now_send(PeerMac, (uint8_t *) &AckMessage, sizeof(AckMessage)) != ESP_OK)
+  // {
+ 	//   Serial.println("ERR - ESPNOW Error sending ack"); // log error 
+  //   return;
+  // }
+
+  // // Serial.printf("INF - ESPNOW AckSent %d\n", ReceiveDataMessage.MsgId);
 }
 
 
 //-----------------------------------------------------------------------------------------
 void HandleAck(const esp_now_recv_info_t * esp_now_info, const uint8_t *data, int data_len)
 {
-  //Serial.println("INF - ESPNOW Ack received");
+  // Serial.printf("INF - ESPNOW R ID %d ACK\n", AckMessage.MsgId);
   memcpy(&AckMessage, data, data_len); // copy message data to pair struct
   if(AckMessage.MsgId == MessageId) MessageStatus = ACKNOWLEGED;
 }
@@ -276,10 +285,12 @@ void HandleAck(const esp_now_recv_info_t * esp_now_info, const uint8_t *data, in
 //-----------------------------------------------------------------------------------------
 bool SendEspNowData(const uint8_t * peer_addr, const uint8_t * data, size_t len)
 {
-  uint8_t RetryCount = 3;
+  uint8_t RetryCount = 5;
 	uint32_t MessageTimer = 0;
 
   MessageStatus = WAITING;
+
+ 	// Serial.printf("INF - ESPNOW S ID %d CH %d\n", SendDataMessage.MsgId, SendDataMessage.PanelChannel);
 
 	while(MessageStatus == WAITING)
 	{
@@ -356,4 +367,51 @@ void PanelCallback(CYD_channel event)
     return;   
   }
 }
+
+
+//--------------------------------------------------------------------------------------------
+void ExecuteDataMessage()
+{
+  if(!MsgReceived) return;
+
+  // Copy Receive data to panel
+  Panel.cyds_channel = (CYD_channel) ReceiveDataMessage.PanelChannel;
+	Panel.cyds_param = (CYD_param) ReceiveDataMessage.Param;
+  Panel.cyds_type = (CYD_type) ReceiveDataMessage.ValueType;
+  Panel.cyds_boolean = ReceiveDataMessage.BoolValue;
+  Panel.cyds_byte = ReceiveDataMessage.ByteValue;
+  Panel.cyds_int = ReceiveDataMessage.IntValue;
+  Panel.cyds_long = ReceiveDataMessage.LongValue;
+	Panel.cyds_string = ReceiveDataMessage.StringValue;
+
+  if(Panel.cyds_channel == CYD_InfoPanel) // handle the InfoPanel text
+  {
+    ReceiveDataMessage.StringValue[49] = 0; // no more than 50 chars per line
+    strcpy(InfoText[InfoTextIdx], ReceiveDataMessage.StringValue); //copy string
+    Panel.cyds_string = InfoText[InfoTextIdx]; // add string to panel
+    if(++InfoTextIdx >= InfoTextSize) InfoTextIdx = 0; // update idx (goes round)
+  }
+
+  // Serial.printf("INF - ESPNOW R ID %d - CH %d", ReceiveDataMessage.MsgId, Panel.cyds_channel);
+
+  Panel.cyds_sent = true; // flag to pannel we have data
+	while(Panel.cyds_sent) {delay(1);} // wait till panel is ready
+  
+  // Serial.printf(" - EX");
+
+  AckMessage.MsgType = ACK;
+  AckMessage.MsgId = ReceiveDataMessage.MsgId;
+
+  if(esp_now_send(PeerMac, (uint8_t *) &AckMessage, sizeof(AckMessage)) != ESP_OK)
+  {
+ 	  Serial.println("ERR - ESPNOW Error sending ack"); // log error 
+    return;
+  }
+
+  // Serial.printf("INF - ESPNOW AckSent %d\n", ReceiveDataMessage.MsgId);
+
+  MsgReceived = false;
+
+}
+
 

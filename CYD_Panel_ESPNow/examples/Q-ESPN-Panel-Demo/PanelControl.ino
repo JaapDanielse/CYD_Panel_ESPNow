@@ -51,9 +51,9 @@ void AllPanelInit()
 
   Panel.send(CYD_InfoPanel, CYD_TITLE, "CYD_Panel");
 
-  Panel.send(CYD_InfoPanel, "CYD_Panel V0.12.0 - 27-10-2025");
-  Panel.send(CYD_InfoPanel, "(c) 2025 - J.C. Danielse");
-  Panel.send(CYD_InfoPanel, "(DUAL CORE)");
+  Panel.send(CYD_InfoPanel, "CYD_Panel_ESPNow V1.0.0 - 11-05-2026");
+  Panel.send(CYD_InfoPanel, "(c) 2026 - J.C. Danielse");
+  Panel.send(CYD_InfoPanel, "(ESPNow to CYD_Panel)");
   Panel.send(CYD_InfoPanel, "Arduino IDE experiment control panel");
   Panel.send(CYD_InfoPanel, "Runs on Cheap Yellow Display (CYD)");
   Panel.send(CYD_InfoPanel, "(ESP32 wroom, TFT 320 x 240, Touch screen)");

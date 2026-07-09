@@ -5,7 +5,6 @@
 //-- ESP_Now ----------------------------------------------------------------
 
 int CYD_WiFiChannel = 1; // channel numbers are 1 trough 14 (default 1)
-//const int WiFiChannel = 13; // channel numbers are 1 trough 14 (default 1)
 
 uint8_t broadcastAddress[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}; // generic broadcast MAC address
 
@@ -169,11 +168,11 @@ void PairRequest(const uint8_t *src_addr, const uint8_t * data, int data_len)
 
 #ifdef ESP8266
   // esp8266
-	esp_now_add_peer(PeerMac, ESP_NOW_ROLE_COMBO, WiFiChannel, NULL, 0);
+	esp_now_add_peer(PeerMac, ESP_NOW_ROLE_COMBO, CYD_WiFiChannel, NULL, 0);
 #else
 	// esp32
   memcpy(peerInfo.peer_addr, PeerMac, 6); // copy PeerMac
-  peerInfo.channel = WiFiChannel; // set Peer channel
+  peerInfo.channel = CYD_WiFiChannel; // set Peer channel
   peerInfo.encrypt = false; // 
 
   // add peer
@@ -239,6 +238,7 @@ void HandleData(const uint8_t *src_addr, const uint8_t *data, int data_len)
  	  Serial.println("ERR - ESPNOW Error sending ack"); // log error 
     return;
   }
+ 	// Serial.printf("INF - ESPNOW S ID %d ACK\n", ReceiveDataMessage.MsgId); // Log ACK	
 }
 
 //-----------------------------------------------------------------------------------------
@@ -256,10 +256,12 @@ void HandleAck(const uint8_t *src_addr, const uint8_t *data, int data_len)
 // Send data
 bool SendEspNowData(const uint8_t * peer_addr, const uint8_t * data, size_t len)
 {
-  uint8_t RetryCount = 3;
+  uint8_t RetryCount = 5;
 	uint32_t MessageTimer = 0;
   MessageStatus = WAITING;
-
+	
+	// Serial.printf("INF - ESPNOW S ID %d CH %d\n", SendDataMessage.MsgId, SendDataMessage.PanelChannel);
+	
 	while(MessageStatus == WAITING)
 	{
     if(!RetryCount--)
@@ -326,7 +328,9 @@ void CYD_Panel_ESPNow::begin(CYD_layout layout)
 	
 #ifdef ESP8266
   // Voor ESP8266: simpele functie zonder extra parameters
-  wifi_set_channel(WiFiChannel); 
+	WiFi.disconnect();
+	
+  wifi_set_channel(CYD_WiFiChannel); 
 	
 	// Init ESP-NOW ESP8266
   if (esp_now_init() != 0) 
@@ -340,11 +344,11 @@ void CYD_Panel_ESPNow::begin(CYD_layout layout)
 
     esp_now_register_recv_cb(OnDataRecv);
 		
-		esp_now_add_peer(broadcastAddress, ESP_NOW_ROLE_COMBO, WiFiChannel, NULL, 0);
+		esp_now_add_peer(broadcastAddress, ESP_NOW_ROLE_COMBO, CYD_WiFiChannel, NULL, 0);
 		
 #else
   // Voor ESP32 (zowel v2 als v3): de bekende IDF functie
-  esp_wifi_set_channel(WiFiChannel, WIFI_SECOND_CHAN_NONE);
+  esp_wifi_set_channel(CYD_WiFiChannel, WIFI_SECOND_CHAN_NONE);
 		
    // Init ESP-NOW ESP32
   if (esp_now_init() != ESP_OK)
@@ -359,7 +363,7 @@ void CYD_Panel_ESPNow::begin(CYD_layout layout)
 
   // register broadcast peer
   memcpy(BroadcastInfo.peer_addr, broadcastAddress, 6);
-  BroadcastInfo.channel = WiFiChannel;  
+  BroadcastInfo.channel = CYD_WiFiChannel;  
   BroadcastInfo.encrypt = false;
   
   if (esp_now_add_peer(&BroadcastInfo) != ESP_OK)
@@ -461,23 +465,6 @@ void CYD_Panel_ESPNow::send(CYD_channel channel, uint8_t value)
   SendEspNowData(PeerMac, (uint8_t *) &SendDataMessage, sizeof(SendDataMessage));
 }
 
-// channel with int16_t value
-//-------------------------------------------------------------------------------------
-void CYD_Panel_ESPNow::send(CYD_channel channel, int16_t value)
-{
-  SendDataMessage.MsgId = ++MessageId;
-	SendDataMessage.PanelChannel = channel;
-  SendDataMessage.Param = CYD_NOPARAM;
-  SendDataMessage.ValueType = CYD_int;
-	SendDataMessage.BoolValue = false;
-  SendDataMessage.ByteValue = 0;
-  SendDataMessage.IntValue = value;
-  SendDataMessage.LongValue = 0;
-  strcpy(SendDataMessage.StringValue, "");	
-
-  SendEspNowData(PeerMac, (uint8_t *) &SendDataMessage, sizeof(SendDataMessage));
-}
-
 // channel with int value
 //-------------------------------------------------------------------------------------
 void CYD_Panel_ESPNow::send(CYD_channel channel, int value)
@@ -485,20 +472,19 @@ void CYD_Panel_ESPNow::send(CYD_channel channel, int value)
   SendDataMessage.MsgId = ++MessageId;
 	SendDataMessage.PanelChannel = channel;
   SendDataMessage.Param = CYD_NOPARAM;
-  SendDataMessage.ValueType = CYD_long;
+  SendDataMessage.ValueType = CYD_int;
 	SendDataMessage.BoolValue = false;
   SendDataMessage.ByteValue = 0;
-  SendDataMessage.IntValue = 0;
-  SendDataMessage.LongValue = value;
+  SendDataMessage.IntValue = (int16_t) value;
+  SendDataMessage.LongValue = 0;
   strcpy(SendDataMessage.StringValue, "");	
 
   SendEspNowData(PeerMac, (uint8_t *) &SendDataMessage, sizeof(SendDataMessage));
 }
 
-#ifndef ESP8266
-// channel with int32_t value
+// channel with long (int32_t) value
 //-------------------------------------------------------------------------------------
-void CYD_Panel_ESPNow::send(CYD_channel channel, int32_t value)
+void CYD_Panel_ESPNow::send(CYD_channel channel, long value)
 {
   SendDataMessage.MsgId = ++MessageId;
 	SendDataMessage.PanelChannel = channel;
@@ -507,25 +493,7 @@ void CYD_Panel_ESPNow::send(CYD_channel channel, int32_t value)
 	SendDataMessage.BoolValue = false;
   SendDataMessage.ByteValue = 0;
   SendDataMessage.IntValue = 0;
-  SendDataMessage.LongValue = value;
-  strcpy(SendDataMessage.StringValue, "");	
-
-  SendEspNowData(PeerMac, (uint8_t *) &SendDataMessage, sizeof(SendDataMessage));
-}
-#endif
-
-// chanel with parameter (_MaxValue, _ValueCount) and int16_t value 
-//-------------------------------------------------------------------------------------
-void CYD_Panel_ESPNow::send(CYD_channel channel, CYD_param param, int16_t value)
-{
-  SendDataMessage.MsgId = ++MessageId;
-	SendDataMessage.PanelChannel = channel;
-  SendDataMessage.Param = param;
-  SendDataMessage.ValueType = CYD_int;
-	SendDataMessage.BoolValue = false;
-  SendDataMessage.ByteValue = 0;
-  SendDataMessage.IntValue = value;
-  SendDataMessage.LongValue = 0;
+  SendDataMessage.LongValue = (int32_t) value;
   strcpy(SendDataMessage.StringValue, "");	
 
   SendEspNowData(PeerMac, (uint8_t *) &SendDataMessage, sizeof(SendDataMessage));
@@ -538,20 +506,19 @@ void CYD_Panel_ESPNow::send(CYD_channel channel, CYD_param param, int value)
   SendDataMessage.MsgId = ++MessageId;
 	SendDataMessage.PanelChannel = channel;
   SendDataMessage.Param = param;
-  SendDataMessage.ValueType = CYD_long;
+  SendDataMessage.ValueType = CYD_int;
 	SendDataMessage.BoolValue = false;
   SendDataMessage.ByteValue = 0;
-  SendDataMessage.IntValue = 0;
-  SendDataMessage.LongValue = value;
+  SendDataMessage.IntValue = (int16_t) value;
+  SendDataMessage.LongValue = 0;
   strcpy(SendDataMessage.StringValue, "");	
 
   SendEspNowData(PeerMac, (uint8_t *) &SendDataMessage, sizeof(SendDataMessage));
 }
 
-#ifndef ESP8266
-// chanel with parameter (_MaxValue, _ValueCount) and int32_t value 
+// chanel with parameter (_MaxValue, _ValueCount) and long (int32_t) value 
 //-------------------------------------------------------------------------------------
-void CYD_Panel_ESPNow::send(CYD_channel channel, CYD_param param, int32_t value)
+void CYD_Panel_ESPNow::send(CYD_channel channel, CYD_param param, long value)
 {
   SendDataMessage.MsgId = ++MessageId;
 	SendDataMessage.PanelChannel = channel;
@@ -560,12 +527,11 @@ void CYD_Panel_ESPNow::send(CYD_channel channel, CYD_param param, int32_t value)
 	SendDataMessage.BoolValue = false;
   SendDataMessage.ByteValue = 0;
   SendDataMessage.IntValue = 0;
-  SendDataMessage.LongValue = value;
+  SendDataMessage.LongValue = (int32_t) value;
   strcpy(SendDataMessage.StringValue, "");	
 
   SendEspNowData(PeerMac, (uint8_t *) &SendDataMessage, sizeof(SendDataMessage));
 }
-#endif
 
 // channel with (void) parameter (_Clear)
 //-------------------------------------------------------------------------------------

@@ -164,9 +164,6 @@ void L1_RollingInit()
   Panel.send(CYD_Button_9, "CO-\nSINE");
   Panel.send(CYD_Button_9, CYD_BACKCOLOR, CYD_YELLOW);
 
-  // Panel.send(Led_15, _Color, _BLUE);
-  // Panel.send(Led_18, _Color, _YELLOW);
-
   Panel.send(CYD_Button_12, "Next\nPanel");
   Panel.send(CYD_Button_12, CYD_BACKCOLOR, CYD_LBLUE);
 

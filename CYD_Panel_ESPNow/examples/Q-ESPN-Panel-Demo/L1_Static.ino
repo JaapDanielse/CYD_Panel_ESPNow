@@ -17,6 +17,7 @@ void L1_StaticCallback(CYD_channel event)
     case CYD_Slider_3: L1_Static_Frequency(); break;
 
     case CYD_Button_7:
+      Serial.println("Toggle");
       L1_Static_ToggleAppTimer();
       break;
 
@@ -39,11 +40,13 @@ void L1_Static_ToggleAppTimer()
 
   if(Graph)
   {
-    SetAppTimer(250, &L1_StaticGraph, true);
+    Serial.println("Graph On");
+    SetAppTimer(5, &L1_StaticGraph, true);
   }
   else
   {
-    SetAppTimer(250, &L1_StaticGraph, false);
+    Serial.println("Graph Off");
+    SetAppTimer(5, &L1_StaticGraph, false);
     Panel.send(CYD_Graph_1, CYD_CLEAR);  
   }
 }
@@ -73,15 +76,14 @@ void L1_Static_Frequency()
 void L1_StaticGraph()
 {
   float angle = 0.0;
+  static int counter = 0;
   byte graphvalue = 0;
 
-  for(int j = 0; j < SampleCount; j++)
-  {
-    angle += 360.0 / ((float)SampleCount / Ssinfrequency);
-    float RadAngle = (float)(PI / 180.0) * angle;
-    graphvalue = (byte) constrain((Ssinamplitude * sin(RadAngle) + Ssinoffset),0,255);
-    Panel.send(CYD_Graph_1, graphvalue);  
-  }
+  angle = counter * (360.0 / ((float)SampleCount / Ssinfrequency));
+  float RadAngle = (float)(PI / 180.0) * angle;
+  graphvalue = (byte) constrain((Ssinamplitude * sin(RadAngle) + Ssinoffset), 0, 255);
+  Panel.send(CYD_Graph_1, graphvalue);  
+  if(++counter >= SampleCount) counter = 0;    
 }
 
 //--------------------------------------------------------------------------------------------
@@ -112,7 +114,7 @@ void L1_StaticInit()
   Panel.sendf(CYD_Display_8, "sin o:%03d a:%03d f:%03d ", Ssinoffset, Ssinamplitude, Ssinfrequency);
   
   AllPanelInit();
-  SetAppTimer(250, &L1_StaticGraph, true);
+  SetAppTimer(5, &L1_StaticGraph, true);
 }
 
 

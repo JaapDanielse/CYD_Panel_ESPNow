@@ -1,12 +1,11 @@
 
-// CYD_Panel_ESPNow Q_Panel_Demo example - Documentation https://github.com/JaapDanielse/CYD_Panel/wiki/Basic-Examples
+// CYD_Panel_ESPNow Q-ESPN-Panel-Demo example - Documentation https://github.com/JaapDanielse/CYD_Panel/wiki/Basic-Examples
 // GNU Licence - Copyright (c) 2026 Jaap Danielse - https://github.com/JaapDanielse/CYD_Panel
 /*
-  V1.0.0 29-04-2026 Original Version
+  V1.0.0 11-05-2026 Original Version
 */ 
 
 #include "CYD_Panel_ESPNow.h"
-
 
 enum ModeList 
 {
@@ -32,9 +31,10 @@ uint16_t AppTimerInterval = 0;
 void setup() 
 {
   Serial.begin(115200);
+  delay(1000);
   Serial.println("CYD_TestPanel");
 
-  WiFiChannel = 1; // set the WiFi / ESPNow channel
+  CYD_WiFiChannel = 12; // set the WiFi / ESPNow channel
 
   Panel.begin();
 }
@@ -51,8 +51,11 @@ void loop()
 //--------------------------------------------------------------------------------------------
 void AppTimer()
 {
-  if(!AppTimerOn) return;
-  
+  if(!AppTimerOn)
+  {
+    return;
+  } 
+
   if(millis() > AppTimerEnd)
   {
     AppTimerEnd = millis() + AppTimerInterval; 

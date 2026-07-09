@@ -4,8 +4,6 @@
 //--------------------------------------------------------------------------------------------
 void L2_ButtonsCallback(CYD_channel event)
 {  
-  //if(PanelMode != L2_Sliders) return;
-  
   switch (event) 
   {
     case CYD_PanelConnected: // receive panel connected message

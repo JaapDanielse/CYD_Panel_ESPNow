@@ -200,19 +200,13 @@ class CYD_Panel_ESPNow
 		void sendf(CYD_channel channel, const char* message, ...);
 		void send(CYD_channel channel, const char* message);
 		void send(CYD_channel channel, uint8_t value);
-		void send(CYD_channel channel, int16_t value);
 		void send(CYD_channel channel, int value);
-#ifndef ESP8266
-		void send(CYD_channel channel, int32_t value);
-#endif
+		void send(CYD_channel channel, long value);
 		void send(CYD_channel channel, CYD_param param);
 		void send(CYD_channel channel, CYD_param param, CYD_color colorId);
 		void send(CYD_channel channel, CYD_param param, CYD_font fontId);
-		void send(CYD_channel channel, CYD_param param, int16_t value);
 		void send(CYD_channel channel, CYD_param param, int value);
-#ifndef ESP8266
-		void send(CYD_channel channel, CYD_param param, int32_t value);
-#endif
+		void send(CYD_channel channel, CYD_param param, long value);
 		void send(CYD_channel channel, CYD_param param, const char* message);
 		void send(CYD_channel channel, bool visible);
 		void send(CYD_channel channel, CYD_layout layoutId = CYD_LAYOUT_1);

@@ -53,6 +53,7 @@ void L1_ButtonsCallback(CYD_channel event)
     case CYD_Slider_6:
     case CYD_Button_12:
       if( ++PanelMode == Endmode ) PanelMode = 0;
+      // Serial.println("Reset to L1_Rolling");    
       Panel.send(CYD_Reset);
       break;
 

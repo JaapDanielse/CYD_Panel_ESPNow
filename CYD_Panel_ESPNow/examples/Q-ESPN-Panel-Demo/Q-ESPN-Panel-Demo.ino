@@ -34,7 +34,7 @@ void setup()
   delay(1000);
   Serial.println("CYD_TestPanel");
 
-  CYD_WiFiChannel = 12; // set the WiFi / ESPNow channel
+  // CYD_WiFiChannel = 1; // set the WiFi / ESPNow channel
 
   Panel.begin();
 }

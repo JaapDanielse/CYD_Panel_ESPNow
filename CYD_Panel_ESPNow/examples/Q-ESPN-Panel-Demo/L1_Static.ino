@@ -17,7 +17,6 @@ void L1_StaticCallback(CYD_channel event)
     case CYD_Slider_3: L1_Static_Frequency(); break;
 
     case CYD_Button_7:
-      Serial.println("Toggle");
       L1_Static_ToggleAppTimer();
       break;
 
@@ -103,7 +102,7 @@ void L1_StaticInit()
   Panel.send(CYD_Slider_3, Ssinfrequency);
   Panel.send(CYD_Slider_3, CYD_MAXVALUE, 11);
   
-  Panel.send(CYD_Button_7, "Graph\nOff");
+  Panel.send(CYD_Button_7, "Graph\nvis.");
   Panel.send(CYD_Button_12, CYD_BACKCOLOR, CYD_PINK);
   Panel.send(CYD_Button_12, "Next\nPanel");
   Panel.send(CYD_Button_12, CYD_BACKCOLOR, CYD_LBLUE);

@@ -10,7 +10,7 @@
 
 //-- ESP_Now ----------------------------------------------------------------
 // Optional set alternate wifi channel. If used set same value in user application using CYD_Panel_ESPNow.h
-const int CYD_WiFiChannel = 12; //available channel numbers are 1 trough 14 (default 1)
+const int CYD_WiFiChannel = 1; //available channel numbers are 1 trough 14 (default 1)
 
 enum PairStatusList {SINGLE, PAIRED};
 volatile PairStatusList PairStatus = SINGLE;

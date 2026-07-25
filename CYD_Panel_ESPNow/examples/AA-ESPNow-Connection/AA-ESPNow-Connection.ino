@@ -1,7 +1,7 @@
 
-// CYD_Panel AA_ESPNow-Connection example - Documentation https://github.com/JaapDanielse/CYD_Panel/wiki/Basic-Examples
-// GNU Licence - Copyright (c) 2025 Jaap Danielse - https://github.com/JaapDanielse/CYD_lPanel
-// CYD_Panel_ESPNow (V1.0 30-03-2026) - Use in combination with CYD_Panel V1.0.0 
+// CYD_Panel_ESPNow B-ESPN-Slider example - Documentation https://github.com/JaapDanielse/CYD_Panel/wiki/Remote-Examples
+// GNU Licence - Copyright (c) 2026 Jaap Danielse - https://github.com/JaapDanielse/CYD_Panel_ESPNow
+
 
 #include "CYD_Panel.h"
 #include <esp_now.h>

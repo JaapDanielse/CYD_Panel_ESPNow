@@ -1,5 +1,5 @@
-// CYD_Panel_ESPNow D-ESPN-RollingGraph example - Documentation https://github.com/JaapDanielse/CYD_Panel/wiki/Basic-Examples
-// GNU Licence - Copyright (c) 2026 Jaap Danielse - https://github.com/JaapDanielse/CYD_Panel
+// CYD_Panel_ESPNow B-ESPN-Slider example - Documentation https://github.com/JaapDanielse/CYD_Panel/wiki/Remote-Examples
+// GNU Licence - Copyright (c) 2026 Jaap Danielse - https://github.com/JaapDanielse/CYD_Panel_ESPNow
 
 #include "CYD_Panel_ESPNow.h"
 

@@ -1,6 +1,7 @@
 
-// CYD_Panel_ESPNow G-ESPN-Blink-Remote-Led example - Documentation https://github.com/JaapDanielse/CYD_Panel/wiki/Basic-Examples
-// GNU Licence - Copyright (c) 2026 Jaap Danielse - https://github.com/JaapDanielse/CYD_Panel
+// CYD_Panel_ESPNow B-ESPN-Slider example - Documentation https://github.com/JaapDanielse/CYD_Panel/wiki/Remote-Examples
+// GNU Licence - Copyright (c) 2026 Jaap Danielse - https://github.com/JaapDanielse/CYD_Panel_ESPNow
+
 // This sketch is a bit of a gamble since the LED_BUILTIN define was not defined or defined wrong.
 // Just try it out.
 

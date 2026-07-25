@@ -1,5 +1,5 @@
-// CYD_Panel_ESPNow C-ESPN-Monitor-Info example - Documentation https://github.com/JaapDanielse/CYD_Panel/wiki/Basic-Examples
-// GNU Licence - Copyright (c) 2026 Jaap Danielse - https://github.com/JaapDanielse/CYD_Panel
+// CYD_Panel_ESPNow B-ESPN-Slider example - Documentation https://github.com/JaapDanielse/CYD_Panel/wiki/Remote-Examples
+// GNU Licence - Copyright (c) 2026 Jaap Danielse - https://github.com/JaapDanielse/CYD_Panel_ESPNow
 
 // CYD_Panel has an extra panel called monitor providing extra display space. 
 // It comes particularly handy when debugging.

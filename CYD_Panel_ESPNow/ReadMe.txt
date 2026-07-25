@@ -1,4 +1,4 @@
-CYD_Panel_ESPNow Release 1.0.0 (May 2026)
+CYD_Panel_ESPNow Release 1.0.1 (July 2026)
 
 CYD_Panel_ESPNow is an Arduino libray remotely access a Cheap Yellow Display running CYD_Panel and the ESPNow sketch.
 CYD_Panel_ESPNow can only be used on ESP boards (ESP23 ESP8266)
@@ -22,5 +22,12 @@ Examples
 Extras
   See Quick reference in: myDocuments\Arduino\libraries\CYD_Panel_ESPNow\extras
 
+Release Notes V1.0.1
+ . Message handling on CYD changed to avoid lengthy processing in the callback.
+ . Small changes to support various int types on ESP8266 and Arduino Nano ESP32.
+ . Example comments were updated.
 
-CYD_Panel_ESPNow V1.0.0 was built and tested using Arduino 2.3.6 IDE
+V1.0.1 is backward compatible with 1.0.0
+Recompiling previous implementations  will work unchanged.
+
+CYD_Panel_ESPNow V1.0.1 was built and tested using Arduino 2.3.10 IDE

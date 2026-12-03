@@ -3,3 +3,4 @@ Use CYD_Panel as remote control.
 
 **Download:** https://github.com/JaapDanielse/CYD_Panel_ESPNow/releases<br>
 **Documentation:** https://github.com/JaapDanielse/CYD_Panel/wiki/CYD_Panel_ESPNow-Library<br>
+2027
